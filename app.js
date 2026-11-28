@@ -561,8 +561,11 @@
     const names = problem.varNames;
     for (let j = 0; j < 2; j++) {
       const vals = [];
-      if (nd.hi[j] !== Infinity) vals.push({ v: nd.hi[j], s: "≤" });
-      if (nd.lo[j] > 0) vals.push({ v: nd.lo[j], s: "≥" });
+      if (nd.hi[j] !== Infinity && nd.hi[j] === nd.lo[j]) vals.push({ v: nd.hi[j], s: "=" });
+      else {
+        if (nd.hi[j] !== Infinity) vals.push({ v: nd.hi[j], s: "≤" });
+        if (nd.lo[j] > 0) vals.push({ v: nd.lo[j], s: "≥" });
+      }
       vals.forEach((o) => {
         const lbl = `${unicodeSub(names[j])} ${o.s} ${o.v}`;
         if (j === 0) {

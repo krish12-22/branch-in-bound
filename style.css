@@ -42,20 +42,44 @@ body { font-size: 14px; line-height: 1.5; }
 
 /* ---------- Layout ---------- */
 .layout {
-  display: grid;
-  grid-template-columns: 370px minmax(0, 1fr);
-  gap: 18px;
+  display: flex; flex-direction: column; gap: 18px;
   padding: 18px 28px 8px;
-  max-width: 1700px; margin: 0 auto;
+  max-width: 1800px; margin: 0 auto;
 }
-.sidebar, .main { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.row { display: grid; gap: 18px; align-items: start; }
+.row > * { min-width: 0; }
+.row-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+.row-main { grid-template-columns: 300px minmax(0, 1fr) 380px; }
+.row-bottom { grid-template-columns: 330px minmax(0, 1.1fr) minmax(0, 1fr); }
+.inspector-card { max-height: 860px; overflow: auto; }
+.log-card .log { max-height: 520px; }
 
-@media (max-width: 1200px) { .split { grid-template-columns: 1fr; } }
+@media (max-width: 1400px) {
+  .row-main { grid-template-columns: 250px minmax(0, 1fr) 320px; gap: 14px; }
+  .row-bottom { grid-template-columns: 280px minmax(0, 1fr); }
+  .row-bottom .log-card { grid-column: 1 / -1; }
+}
+@media (max-width: 1050px) {
+  .row-main { grid-template-columns: 250px minmax(0, 1fr); }
+  .row-main .inspector-card { grid-column: 1 / -1; max-height: none; }
+}
 @media (max-width: 900px) {
-  .layout { grid-template-columns: 1fr; padding: 12px; }
+  .layout { padding: 12px; }
+  .row-top, .row-main, .row-bottom { grid-template-columns: 1fr; }
   .topbar { padding: 12px; flex-wrap: wrap; }
 }
+
+/* LP relaxation card reads better side by side with the formulation */
+.row-top .lp-relax { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 6px 56px; align-items: start; }
+.row-top .lp-relax .kv dt { white-space: nowrap; }
+.row-top .lp-relax .hint { max-width: 340px; }
+.row-top .lp-relax .big { grid-column: 1; }
+.row-top .lp-relax .kv { grid-column: 2; grid-row: 1 / span 2; }
+.row-top .lp-relax .hint { grid-column: 1; }
+
+/* Controls stack vertically in the narrow column */
+.row-main .controls { grid-template-columns: 1fr 1fr; }
+.row-main #btnStep { grid-column: 1 / -1; order: -1; padding: 11px; font-size: 15px; }
 
 .card {
   background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
@@ -180,7 +204,8 @@ kbd {
 .badge {
   display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff;
 }
-.ins-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.ins-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 8px; }
+.ins-head h3 { white-space: nowrap; }
 .ins-head h3 { margin: 0; font-size: 18px; }
 .ins-section { margin-top: 12px; }
 .ins-section h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
@@ -231,3 +256,4 @@ kbd {
 .footer { text-align: center; color: var(--muted); font-size: 12px; padding: 18px 10px 26px; }
 
 .graph-caption { margin: 0 0 8px; font-weight: 700; color: #1e3a8a; font-size: 13px; }
+.graph-card .graph-wrap { max-width: 620px; margin: 0 auto; }

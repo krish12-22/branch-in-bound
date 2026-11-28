@@ -28,8 +28,8 @@
   </header>
 
   <main class="layout">
-    <!-- ================= LEFT SIDEBAR ================= -->
-    <aside class="sidebar">
+    <!-- Row 1: problem and LP relaxation -->
+    <div class="row row-top">
       <section class="card" id="problemCard">
         <div class="card-head">
           <h2><span class="num">1</span> Problem Formulation</h2>
@@ -56,13 +56,15 @@
           <p class="hint" id="edError"></p>
         </div>
       </section>
-
       <section class="card">
         <div class="card-head"><h2><span class="num">2</span> LP Relaxation</h2></div>
         <p class="muted small-text">Drop the integer requirement and solve the continuous LP with the simplex method. Its value is an upper bound on the integer optimum.</p>
         <div id="lpRelax" class="lp-relax"></div>
       </section>
+    </div>
 
+    <!-- Row 2: controls, search tree, node inspector -->
+    <div class="row row-main">
       <section class="card" id="controlsCard">
         <div class="card-head"><h2><span class="num">3</span> Run Branch and Bound</h2></div>
         <div class="controls">
@@ -104,15 +106,6 @@
         </div>
         <p class="hint">Keyboard: <kbd>→</kbd>/<kbd>Space</kbd> step, <kbd>←</kbd> back, <kbd>P</kbd> play, <kbd>E</kbd> run all, <kbd>R</kbd> reset</p>
       </section>
-
-      <section class="card" id="resultsCard">
-        <div class="card-head"><h2><span class="num">5</span> Final Results</h2></div>
-        <div id="results"></div>
-      </section>
-    </aside>
-
-    <!-- ================= MAIN AREA ================= -->
-    <section class="main">
       <section class="card tree-card">
         <div class="card-head">
           <h2><span class="num">4</span> Search Tree</h2>
@@ -129,13 +122,19 @@
         </div>
         <p class="hint">Click any node to inspect it. Dashed nodes are waiting in the queue.</p>
       </section>
-
-      <div class="split">
-        <section class="card">
+      <section class="card inspector-card">
           <div class="card-head"><h2>Node Inspector</h2></div>
           <div id="inspector" class="inspector"></div>
         </section>
-        <section class="card">
+    </div>
+
+    <!-- Row 3: results, graph, log -->
+    <div class="row row-bottom">
+      <section class="card" id="resultsCard">
+        <div class="card-head"><h2><span class="num">5</span> Final Results</h2></div>
+        <div id="results"></div>
+      </section>
+      <section class="card graph-card">
           <div class="card-head"><h2>Feasible Region of Selected Node</h2></div>
           <p class="graph-caption" id="graphCaption"></p>
           <div class="graph-wrap"><svg id="graphSvg" viewBox="0 0 520 460" xmlns="http://www.w3.org/2000/svg"></svg></div>
@@ -147,17 +146,16 @@
             <span><i class="ring"></i>Incumbent</span>
           </div>
         </section>
-      </div>
-
-      <section class="card">
+      <section class="card log-card">
         <div class="card-head">
           <h2>Algorithm Log</h2>
           <span class="muted" id="logCount"></span>
         </div>
         <ol id="log" class="log"></ol>
       </section>
+    </div>
 
-      <details class="card about">
+    <details class="card about">
         <summary><h2>How Branch and Bound works</h2></summary>
         <ol>
           <li><b>Relax.</b> Solve the LP relaxation of the current subproblem (integer requirement removed).</li>
@@ -169,7 +167,6 @@
         </ol>
         <p class="muted">The LP at every node is solved by a two phase simplex method written for this app (see <code>simplex.js</code>). The Branch and Bound logic lives in <code>bnb.js</code>, and the tree is generated dynamically as the algorithm runs.</p>
       </details>
-    </section>
   </main>
 
   <footer class="footer">
