@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch and Bound Explorer | Integer Programming</title>
+  <meta name="description" content="Interactive, step by step visualization of the Branch and Bound algorithm for integer programming." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌳</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="34" height="34">
+          <circle cx="20" cy="7" r="5" fill="#fbbf24" />
+          <circle cx="9" cy="30" r="5" fill="#34d399" />
+          <circle cx="31" cy="30" r="5" fill="#f87171" />
+          <path d="M20 12 L9 25 M20 12 L31 25" stroke="#e2e8f0" stroke-width="2.5" fill="none" />
+        </svg>
+      </div>
+      <div>
+        <h1>Branch and Bound Explorer</h1>
+        <p class="subtitle">Watch an integer program get solved one node at a time</p>
+      </div>
+    </div>
+    <div class="top-status" id="topStatus">Ready</div>
+  </header>
+
+  <main class="layout">
+    <!-- ================= LEFT SIDEBAR ================= -->
+    <aside class="sidebar">
+      <section class="card" id="problemCard">
+        <div class="card-head">
+          <h2><span class="num">1</span> Problem Formulation</h2>
+          <button class="link-btn" id="editToggle" aria-expanded="false">Edit</button>
+        </div>
+        <div id="formulation" class="formulation"></div>
+
+        <div id="editor" class="editor hidden">
+          <div class="editor-row">
+            <select id="edSense" aria-label="Objective sense">
+              <option value="max">Maximize</option>
+              <option value="min">Minimize</option>
+            </select>
+            <span>z =</span>
+            <input type="number" id="edC1" step="any" aria-label="c1" /> <span>x<sub>1</sub> +</span>
+            <input type="number" id="edC2" step="any" aria-label="c2" /> <span>x<sub>2</sub></span>
+          </div>
+          <div id="edConstraints"></div>
+          <div class="editor-actions">
+            <button class="btn small ghost" id="edAdd">+ Add constraint</button>
+            <button class="btn small ghost" id="edDefault">Load assignment problem</button>
+            <button class="btn small primary" id="edApply">Apply and reset</button>
+          </div>
+          <p class="hint" id="edError"></p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2><span class="num">2</span> LP Relaxation</h2></div>
+        <p class="muted small-text">Drop the integer requirement and solve the continuous LP with the simplex method. Its value is an upper bound on the integer optimum.</p>
+        <div id="lpRelax" class="lp-relax"></div>
+      </section>
+
+      <section class="card" id="controlsCard">
+        <div class="card-head"><h2><span class="num">3</span> Run Branch and Bound</h2></div>
+        <div class="controls">
+          <button class="btn ghost" id="btnBack" title="Previous step (←)">◀ Back</button>
+          <button class="btn primary" id="btnStep" title="Next step (→ or Space)">Step ▶</button>
+          <button class="btn" id="btnPlay" title="Auto play (P)">▶ Play</button>
+          <button class="btn" id="btnRun" title="Run to the end (E)">⏭ Run all</button>
+          <button class="btn ghost" id="btnReset" title="Reset (R)">↺ Reset</button>
+        </div>
+        <label class="speed">Play speed
+          <input type="range" id="speed" min="150" max="2000" step="50" value="900" />
+        </label>
+
+        <div class="options">
+          <label>Node selection
+            <select id="optSelect">
+              <option value="dfs">Depth first (LIFO)</option>
+              <option value="bfs">Breadth first (FIFO)</option>
+              <option value="best">Best bound first</option>
+            </select>
+          </label>
+          <label>Branching variable
+            <select id="optBranch">
+              <option value="mostFractional">Most fractional</option>
+              <option value="lowestIndex">Lowest index fractional</option>
+              <option value="highestIndex">Highest index fractional</option>
+            </select>
+          </label>
+          <label>Explore first
+            <select id="optChild">
+              <option value="down">Down branch (x ≤ ⌊v⌋)</option>
+              <option value="up">Up branch (x ≥ ⌈v⌉)</option>
+            </select>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="optRound" />
+            Round bounds down (objective has integer coefficients, so z must be an integer)
+          </label>
+        </div>
+        <p class="hint">Keyboard: <kbd>→</kbd>/<kbd>Space</kbd> step, <kbd>←</kbd> back, <kbd>P</kbd> play, <kbd>E</kbd> run all, <kbd>R</kbd> reset</p>
+      </section>
+
+      <section class="card" id="resultsCard">
+        <div class="card-head"><h2><span class="num">5</span> Final Results</h2></div>
+        <div id="results"></div>
+      </section>
+    </aside>
+
+    <!-- ================= MAIN AREA ================= -->
+    <section class="main">
+      <section class="card tree-card">
+        <div class="card-head">
+          <h2><span class="num">4</span> Search Tree</h2>
+          <div class="tree-tools">
+            <button class="icon-btn" id="zoomOut" title="Zoom out">−</button>
+            <span id="zoomLabel">100%</span>
+            <button class="icon-btn" id="zoomIn" title="Zoom in">+</button>
+            <button class="icon-btn wide" id="zoomFit" title="Fit tree to view">Fit</button>
+          </div>
+        </div>
+        <div class="legend" id="legend"></div>
+        <div class="tree-wrap" id="treeWrap">
+          <svg id="treeSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <p class="hint">Click any node to inspect it. Dashed nodes are waiting in the queue.</p>
+      </section>
+
+      <div class="split">
+        <section class="card">
+          <div class="card-head"><h2>Node Inspector</h2></div>
+          <div id="inspector" class="inspector"></div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>Feasible Region of Selected Node</h2></div>
+          <p class="graph-caption" id="graphCaption"></p>
+          <div class="graph-wrap"><svg id="graphSvg" viewBox="0 0 520 460" xmlns="http://www.w3.org/2000/svg"></svg></div>
+          <div class="graph-legend">
+            <span><i class="sw sw-orig"></i>Original LP region</span>
+            <span><i class="sw sw-node"></i>This subproblem</span>
+            <span><i class="dot dot-int"></i>Integer point</span>
+            <span><i class="star">★</i>LP optimum</span>
+            <span><i class="ring"></i>Incumbent</span>
+          </div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Algorithm Log</h2>
+          <span class="muted" id="logCount"></span>
+        </div>
+        <ol id="log" class="log"></ol>
+      </section>
+
+      <details class="card about">
+        <summary><h2>How Branch and Bound works</h2></summary>
+        <ol>
+          <li><b>Relax.</b> Solve the LP relaxation of the current subproblem (integer requirement removed).</li>
+          <li><b>Prune by infeasibility.</b> If the LP has no feasible solution, the branch is discarded.</li>
+          <li><b>Prune by bound.</b> For a maximization problem, the LP value is an upper bound on every integer solution in that branch. If it cannot beat the incumbent (best integer solution found so far), the branch is discarded.</li>
+          <li><b>Prune by integrality.</b> If the LP solution is already integer, it is a feasible integer solution. If it beats the incumbent it becomes the new incumbent. Either way the node needs no further branching.</li>
+          <li><b>Branch.</b> Otherwise pick a fractional variable x<sub>j</sub> = v and split into two subproblems: x<sub>j</sub> ≤ ⌊v⌋ and x<sub>j</sub> ≥ ⌈v⌉. The fractional LP point is cut off but no integer point is lost.</li>
+          <li><b>Repeat</b> until no unexplored nodes remain. The incumbent is then optimal.</li>
+        </ol>
+        <p class="muted">The LP at every node is solved by a two phase simplex method written for this app (see <code>simplex.js</code>). The Branch and Bound logic lives in <code>bnb.js</code>, and the tree is generated dynamically as the algorithm runs.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Branch and Bound Explorer · Built by Krishna Chundi · University of South Florida, Industrial Engineering
+  </footer>
+
+  <script src="simplex.js"></script>
+  <script src="bnb.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
