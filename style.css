@@ -257,3 +257,11 @@ kbd {
 
 .graph-caption { margin: 0 0 8px; font-weight: 700; color: #1e3a8a; font-size: 13px; }
 .graph-card .graph-wrap { max-width: 620px; margin: 0 auto; }
+
+.top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.src-btn {
+  display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border-radius: 999px;
+  background: #fff; color: #0b3d2e; font-weight: 700; font-size: 13px; text-decoration: none; white-space: nowrap;
+}
+.src-btn:hover { background: #fbbf24; color: #0f172a; }
+.footer a { color: var(--brand-2); font-weight: 600; }

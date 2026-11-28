@@ -2,7 +2,7 @@
 
 An interactive web app that shows, step by step, how the Branch and Bound algorithm solves an integer programming problem.
 
-**Live app:** https://YOUR-USERNAME.github.io/branch-and-bound/
+**Live app:** https://krish12-22.github.io/branch-in-bound/
 
 ## Problem
 
